@@ -23,6 +23,9 @@ const shot = params.get('shot');
 if (shot) {
   stageShot(shot, state);
   state.staged = true;
+  // Staged frames never tick, so floats from the autopilot would pile up:
+  // keep only the freshest few, none at all behind an end panel.
+  state.floats = state.screen === 'mapclear' || state.screen === 'victory' ? [] : state.floats.slice(-3);
 }
 
 function canvasPoint(event) {

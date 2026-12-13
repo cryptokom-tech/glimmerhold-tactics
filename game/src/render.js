@@ -270,8 +270,13 @@ function drawOverlays(ctx, state, ui) {
         : `${sel.name} attacks ${foe.name}: ${dmg} dmg · ${chance}% hit${pierce ? ' · pierces cover' : ''}`;
       ctx.font = 'bold 15px system-ui, sans-serif';
       const w = ctx.measureText(label).width + 20;
-      let bx = Math.min(ui.mouseX + 16, VIEW_W - w - 8);
-      let by = Math.min(ui.mouseY + 14, VIEW_H - 40);
+      // Anchor the tooltip to the target tile, not the mouse: staged
+      // screenshots have no mouse position, and it must never cover the bar
+      // or slide under the side panel — keep it inside the board.
+      const tp = tileXY(foe.x, foe.y);
+      let bx = Math.max(GRID_X, Math.min(tp.px, GRID_X + GRID_W - w - 8));
+      let by = tp.py + TILE + 8;
+      if (by + 30 > GRID_Y + GRID_H - 8) by = tp.py - 38;
       ctx.fillStyle = 'rgba(10,14,22,0.92)';
       rr(ctx, bx, by, w, 30, 6);
       ctx.fill();
@@ -322,7 +327,7 @@ function drawTopBar(ctx, state) {
     ctx.fillStyle = acted ? '#6b7a90' : '#e8f0ff';
     ctx.font = '11px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(u.name, x + 16, 101);
+    ctx.fillText(u.side === 'hero' ? u.name : u.name.split(' ').pop(), x + 16, 101);
     x += 52;
   }
   ctx.textAlign = 'right';
@@ -385,11 +390,11 @@ function drawSidePanel(ctx, state, ui) {
       ctx.textAlign = 'center';
       ctx.fillText(`Ability (Q): ${label}`, PANEL_X + PANEL_W / 2, y + 22);
       ctx.textAlign = 'left';
-      y += 42;
+      y += 52;
       ctx.fillStyle = '#9fb0c8';
       ctx.font = '12px system-ui, sans-serif';
       wrapText(ctx, sel.ability.desc, PANEL_X + 16, y, PANEL_W - 32, 16);
-      y += 34;
+      y += 40;
     }
     ctx.fillStyle = sel.acted ? '#ff8a7a' : '#7fe08a';
     ctx.font = 'bold 13px system-ui, sans-serif';
@@ -460,10 +465,6 @@ function drawBottomBar(ctx, state) {
   ctx.font = '13px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('Click: select / move / attack      Q: ability      Tab: next keeper      Space: end turn      M: mute', GRID_X + 16, y + 28);
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#9fb0c8';
-  ctx.fillText('Original game — art, sound and names made for this bounty.', GRID_X + GRID_W - 16, y + 28);
-  ctx.textAlign = 'left';
 }
 
 function drawFloats(ctx, state) {
@@ -473,7 +474,8 @@ function drawFloats(ctx, state) {
     const { px, py } = tileXY(f.x, f.y);
     ctx.globalAlpha = Math.max(0, Math.min(1, f.ttl));
     ctx.fillStyle = f.color;
-    ctx.fillText(f.text, px + TILE / 2, py + 18 - (1.1 - f.ttl) * 26);
+    // Rise from the top edge of the tile so the number never covers the unit.
+    ctx.fillText(f.text, px + TILE / 2, py + 4 - (1.1 - f.ttl) * 30);
   }
   ctx.globalAlpha = 1;
   ctx.textAlign = 'left';
@@ -578,7 +580,7 @@ export function draw(ctx, state, ui) {
     const level = LEVELS[state.levelIndex];
     drawEndPanel(ctx, state, `${level.name} is clear!`, [
       `The Hollow are driven from this ground.`,
-      `Map score: ${state.mapScore}   ·   Campaign score: ${state.campaignScore}`,
+      `Map score: ${state.mapScore}   ·   Campaign score: ${state.campaignScore + state.mapScore}`,
       `Kills so far: ${state.kills}`,
     ], 'Press Enter — on to the next map');
   } else if (state.screen === 'victory') {
