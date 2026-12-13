@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/cryptokom-tech/glimmerhold-tactics/rank.svg)](https://make.fun/c/best-turn-based-tactics-game-20261213-1600)
 [![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/cryptokom-tech/glimmerhold-tactics/reward.svg)](https://make.fun/c/best-turn-based-tactics-game-20261213-1600)
 
-An original turn-based tactics game for the [make.fun bounty](https://make.fun/c/best-turn-based-tactics-game-20261213-1600): four lantern-keepers defend the last lit town of Glimmerhold against the Hollow across three maps.
+An original turn-based tactics game for the [make.fun bounty](https://make.fun/c/best-turn-based-tactics-game-20261213-1600) (bounty page: https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600): four lantern-keepers defend the last lit town of Glimmerhold against the Hollow across three maps.
 
 ## Play
 
